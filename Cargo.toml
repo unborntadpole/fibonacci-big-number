@@ -6,3 +6,9 @@ edition = "2024"
 [dependencies]
 num-bigint = "0.4.6"
 num-traits = "0.2.19"
+
+[source.crates-io]
+replace-with = "vendored-sources"
+
+[source.vendored-sources]
+directory = "vendor"
