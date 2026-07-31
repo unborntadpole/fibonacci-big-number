@@ -1,6 +1,16 @@
 use num_bigint::BigUint;
 use num_traits::One;
 
+#[cfg(target_arch = "wasm32")]
+use wasm_bindgen::prelude::*;
+
+#[wasm_bindgen]
+#[cfg(target_arch = "wasm32")]
+pub fn fibonacci_fast_doubling(n: u32) -> String {
+    _helper(BigUint::from(n)).0.to_string()
+}
+
+#[cfg(not(target_arch = "wasm32"))]
 pub fn fibonacci_fast_doubling(n: u32) -> BigUint {
     _helper(BigUint::from(n)).0
 }
