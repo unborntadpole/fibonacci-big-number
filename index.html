@@ -36,6 +36,7 @@
         <label for="fibInput">Enter N:</label>
         <input type="number" id="fibInput" min="0" value="100">
         <button id="calcBtn" disabled>Loading Wasm...</button>
+        <button id="testBtn" disabled>Loading Wasm...</button>
     </div>
 
     <h3>Output Result:</h3>
@@ -46,6 +47,7 @@
         import init, { fibonacci_fast_doubling } from './pkg/fibonacci.js';
 
         const calcBtn = document.getElementById('calcBtn');
+        const testBtn = document.getElementById('testBtn');
         const fibInput = document.getElementById('fibInput');
         const outputDiv = document.getElementById('output');
 
@@ -55,8 +57,12 @@
                 
                 calcBtn.textContent = 'Calculate';
                 calcBtn.disabled = false;
+                testBtn.textContent = 'Test';
+                testBtn.disabled = false;
                 outputDiv.textContent = 'Ready! Enter a number and click Calculate.';
                 calcBtn.addEventListener('click', handleCalculation);
+                testBtn.addEventListener('click', testValues)
+                document.addEventListener('keydown', keydown);
             } catch (error) {
                 outputDiv.textContent = `Error loading WebAssembly: ${error.message}`;
                 console.error(error);
@@ -72,12 +78,51 @@
             outputDiv.textContent = 'Calculating...';
             setTimeout(() => {
                 try {
+                    performance.mark(`start calc`);
                     const resultString = fibonacci_fast_doubling(nValue);
                     outputDiv.textContent = resultString;
+                    performance.mark(`stop calc`);
+                    performance.measure('time', 'start calc', 'stop calc');
+                    const measures = performance.getEntriesByName("time");
+                    console.log(`Time taken for ${nValue}: ${measures[measures.length - 1].duration} ms`);
                 } catch (error) {
                     outputDiv.textContent = `Execution Error: ${error.message}`;
                 }
             }, 50);
+        }
+
+        const keydown = (e) => {
+            let button = document.getElementById('calcBtn');
+            if (e.key === "Enter" && !button.disabled){
+                document.getElementById('calcBtn').click();
+            }
+            else if (e.code === "KeyT"){
+                testValues();
+            }
+        }
+        function testValues() {
+            const button = document.getElementById('calcBtn');
+            const outputDiv = document.getElementById('output');
+            outputDiv.textContent = 'Tested on:';
+            const values = [200_000, 1_000_000, 2_000_000, 10_000_000];
+            values.forEach(value => {
+                try {
+                    performance.mark(`start calc`);
+                    fibonacci_fast_doubling(value);
+                    performance.mark(`stop calc`);
+                    performance.measure('time', 'start calc', 'stop calc');
+                    const measures = performance.getEntriesByName("time");
+                    let out = document.createElement('span');
+                    let br = document.createElement('br');
+                    out.textContent = `Time taken for ${value}: ${measures[measures.length - 1].duration} ms`;
+                    outputDiv.appendChild(br);
+                    outputDiv.appendChild(out);
+                    
+                } catch (error) {
+                    outputDiv.textContent = `Execution Error: ${error.message}`;
+                    return;
+                }
+            });
         }
 
         initializeWasm();

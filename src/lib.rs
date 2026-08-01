@@ -1,6 +1,7 @@
 use num_bigint::BigUint;
 use num_traits::One;
 
+
 #[cfg(target_arch = "wasm32")]
 use wasm_bindgen::prelude::*;
 
@@ -42,5 +43,18 @@ mod tests{
         assert_eq!(BigUint::from(a),fibonacci_fast_doubling(4));
         assert_eq!(BigUint::from(b),fibonacci_fast_doubling(5));
         assert_eq!(BigUint::from(c),fibonacci_fast_doubling(6));
+    }
+
+    #[test] // run this test with argument: -- --show-output
+    fn bench_fib(){
+        use std::time::{Instant,Duration};
+
+        let nums:Vec<u32> = vec![200_000, 1_000_000, 2_000_000, 10_000_000];
+        for num in nums{
+            let start: Instant = Instant::now();
+            let _ = fibonacci_fast_doubling(num);
+            let duration: Duration = start.elapsed();
+            println!("Time for {} is: {:?}", num, duration);
+        }
     }
 }
