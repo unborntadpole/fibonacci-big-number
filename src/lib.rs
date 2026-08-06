@@ -22,6 +22,7 @@ pub fn fibonacci_fast_doubling(n: u32) -> BigUint {
     _helper(BigUint::from(n)).0
 }
 
+#[allow(dead_code)]
 #[cfg(not(target_arch = "wasm32"))]
 pub fn fibonacci_old(n: u32) -> BigUint {
     fibonacci_old_helper(n)
@@ -42,7 +43,7 @@ fn _helper(k: BigUint) -> (BigUint, BigUint) {
     }
 }
 
-
+#[allow(dead_code)]
 fn fibonacci_old_helper(n: u32) -> BigUint {
     let mut x1: BigUint = BigUint::one();
     let mut x2: BigUint = BigUint::one();
