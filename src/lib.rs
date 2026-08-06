@@ -22,6 +22,11 @@ pub fn fibonacci_fast_doubling(n: u32) -> BigUint {
     _helper(BigUint::from(n)).0
 }
 
+#[cfg(not(target_arch = "wasm32"))]
+pub fn fibonacci_old(n: u32) -> BigUint {
+    fibonacci_old_helper(n)
+}
+
 fn _helper(k: BigUint) -> (BigUint, BigUint) {
     if k == BigUint::ZERO {
         return (BigUint::ZERO, BigUint::one());
@@ -37,10 +42,11 @@ fn _helper(k: BigUint) -> (BigUint, BigUint) {
     }
 }
 
+
 fn fibonacci_old_helper(n: u32) -> BigUint {
     let mut x1: BigUint = BigUint::one();
     let mut x2: BigUint = BigUint::one();
-    for i in 1..n{
+    for _i in 1..n{
         let x3: BigUint = x1 + &x2;
         x1 = x2;
         x2 = x3;
@@ -76,6 +82,6 @@ mod tests{
 
     #[test]
     fn fib_old(){
-        assert_eq!("8".to_string(),fibonacci_old(6));
+        assert_eq!(BigUint::from(8 as u32),fibonacci_old(6));
     }
 }
