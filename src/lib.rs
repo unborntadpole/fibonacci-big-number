@@ -11,6 +11,12 @@ pub fn fibonacci_fast_doubling(n: u32) -> String {
     _helper(BigUint::from(n)).0.to_string()
 }
 
+#[wasm_bindgen]
+#[cfg(target_arch = "wasm32")]
+pub fn fibonacci_old(n: u32) -> String {
+    fibonacci_old_helper(n).to_string()
+}
+
 #[cfg(not(target_arch = "wasm32"))]
 pub fn fibonacci_fast_doubling(n: u32) -> BigUint {
     _helper(BigUint::from(n)).0
@@ -31,6 +37,16 @@ fn _helper(k: BigUint) -> (BigUint, BigUint) {
     }
 }
 
+fn fibonacci_old_helper(n: u32) -> BigUint {
+    let mut x1: BigUint = BigUint::one();
+    let mut x2: BigUint = BigUint::one();
+    for i in 1..n{
+        let x3: BigUint = x1 + &x2;
+        x1 = x2;
+        x2 = x3;
+    }
+    x1
+}
 
 
 #[cfg(test)]
@@ -56,5 +72,10 @@ mod tests{
             let duration: Duration = start.elapsed();
             println!("Time for {} is: {:?}", num, duration);
         }
+    }
+
+    #[test]
+    fn fib_old(){
+        assert_eq!("8".to_string(),fibonacci_old(6));
     }
 }
